@@ -38,7 +38,7 @@ export default function AttackerTabs({
             <button
               type="button"
               onClick={() => onSelect(i)}
-              className="max-w-36 truncate py-1.5 pl-3 pr-1"
+              className="max-w-36 truncate py-1.5 px-3 text-center"
               title={name}
             >
               攻撃{i + 1}
