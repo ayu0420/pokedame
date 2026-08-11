@@ -15,8 +15,10 @@ import {
 import { calcStat } from "@/lib/stats";
 import { TYPE_IDS, TYPE_NAMES } from "@/lib/typechart";
 import {
+  ALWAYS_CRIT_MOVES,
   BOOST_POWER_MOVES,
   boostMovePower,
+  CONDITIONAL_POWER,
   defaultHits,
   movePower,
   searchMovesFor,
@@ -240,6 +242,13 @@ export default function AttackerCard({
                   cls: m.c,
                   hits: defaultHits(m.n),
                   parental: false,
+                  boosted: false,
+                  // 確定急所技は選んだ時点で急所ON (急所技→通常技に変えたらOFFに戻す)
+                  crit: ALWAYS_CRIT_MOVES.has(m.n)
+                    ? true
+                    : ALWAYS_CRIT_MOVES.has(move.name)
+                      ? false
+                      : move.crit,
                 })
               }
               onClear={() => setMove({ name: "" })}
@@ -328,6 +337,14 @@ export default function AttackerCard({
             checked={atk.burn}
             onChange={(v) => setAtk({ burn: v })}
           />
+          {/* はたきおとす・たたりめ等の条件付き威力上昇 */}
+          {CONDITIONAL_POWER[move.name] && (
+            <ToggleChip
+              label={CONDITIONAL_POWER[move.name].label}
+              checked={move.boosted}
+              onChange={(v) => setMove({ boosted: v })}
+            />
+          )}
         </div>
 
         {/* 能力値 */}

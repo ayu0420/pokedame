@@ -68,6 +68,7 @@ export const initialMove: MoveState = {
   hits: 1,
   parental: false,
   boost: 0,
+  boosted: false,
 };
 
 export const initialGlob: GlobalCond = {

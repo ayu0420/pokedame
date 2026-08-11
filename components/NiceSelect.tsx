@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export type NiceOption = {
   value: string;
@@ -29,6 +29,16 @@ export default function NiceSelect({
   small?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // 画面右端で開いたときにはみ出さないよう、開く方向を自動判定する
+  const [alignRight, setAlignRight] = useState(false);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const toggleOpen = () => {
+    if (!open && btnRef.current) {
+      const r = btnRef.current.getBoundingClientRect();
+      setAlignRight(r.left + 300 > window.innerWidth - 8);
+    }
+    setOpen((o) => !o);
+  };
   const selected = options.find((o) => o.value === value);
 
   // group見出しを挟みながら描画
@@ -78,8 +88,9 @@ export default function NiceSelect({
         </span>
       )}
       <button
+        ref={btnRef}
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggleOpen}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
           if (e.key === "Escape") setOpen(false);
@@ -98,7 +109,11 @@ export default function NiceSelect({
         </svg>
       </button>
       {open && (
-        <div className="absolute z-40 mt-1 max-h-72 w-max min-w-full max-w-[min(300px,calc(100vw-2rem))] overflow-auto rounded-xl border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-600/50 dark:bg-zinc-800">
+        <div
+          className={`absolute z-40 mt-1 max-h-72 w-max min-w-full max-w-[min(300px,calc(100vw-2rem))] overflow-auto rounded-xl border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-600/50 dark:bg-zinc-800 ${
+            alignRight ? "right-0" : "left-0"
+          }`}
+        >
           {rows}
         </div>
       )}

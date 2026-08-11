@@ -60,6 +60,9 @@ export const ATK_ABILITY_EFFECTS: Record<string, Effect[]> = {
   スカイスキン: [fx("aerilate", "power", 4915, "威×1.2", { cond: "ノーマル技→飛", manual: "ノーマル技使用時 (ひこう技に変化)" })],
   ノーマルスキン: [fx("normalize", "power", 4915, "威×1.2", { cond: "全技→ノーマル", manual: "使用時 (ノーマル技に変化)" })],
   ドラゴンスキン: [fx("dragonskin", "power", 4915, "威×1.2", { cond: "ノーマル技→竜", manual: "ノーマル技使用時 (ドラゴン技に変化)" })],
+  // 技タイプに変化して常に一致になる (倍率はSTAB側で処理、mul4096はチップ表示用)
+  へんげんじざい: [fx("protean-on", "power", 4096, "一致×1.5", { cond: "タイプ変化", manual: "発動 (技タイプに変化して一致になる)" })],
+  リベロ: [fx("protean-on", "power", 4096, "一致×1.5", { cond: "タイプ変化", manual: "発動 (技タイプに変化して一致になる)" })],
   てつのこぶし: [fx("ironfist", "power", 4915, "威×1.2", { cond: "パンチ技", manual: "パンチ技" })],
   すてみ: [fx("reckless", "power", 4915, "威×1.2", { cond: "反動技", manual: "反動技" })],
   かたいツメ: [fx("toughclaws", "power", 5325, "威×1.3", { cond: "接触技", manual: "接触技" })],

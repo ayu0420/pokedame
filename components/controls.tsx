@@ -129,6 +129,7 @@ export function NatureToggle({
   );
 }
 
+// ランク補正: 能力値と同じ −/＋ ステッパーで自由に上げ下げする
 export function RankSelect({
   label = "ランク",
   value,
@@ -138,19 +139,44 @@ export function RankSelect({
   value: number;
   onChange: (v: number) => void;
 }) {
+  const set = (v: number) => onChange(Math.max(-6, Math.min(6, v)));
   return (
-    <NiceSelect
-      label={label}
-      className="w-[72px]"
-      small
-      value={String(value)}
-      onChange={(v) => onChange(Number(v))}
-      active={value !== 0}
-      options={Array.from({ length: 13 }, (_, i) => 6 - i).map((r) => ({
-        value: String(r),
-        label: r > 0 ? `+${r}` : r === 0 ? "±0" : `${r}`,
-      }))}
-    />
+    <div>
+      <span className="mb-1 block text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+        {label}
+      </span>
+      <div
+        className={`flex items-stretch overflow-hidden rounded-lg border bg-white dark:bg-zinc-900 ${
+          value !== 0
+            ? "border-red-400 dark:border-red-500/60"
+            : "border-zinc-300 dark:border-zinc-600/50"
+        }`}
+      >
+        <button
+          type="button"
+          tabIndex={-1}
+          onClick={() => set(value - 1)}
+          className="w-6 text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-600/40"
+        >
+          −
+        </button>
+        <span
+          className={`w-9 py-1.5 text-center font-mono text-sm tabular-nums ${
+            value !== 0 ? "font-bold text-red-600 dark:text-red-400" : ""
+          }`}
+        >
+          {value > 0 ? `+${value}` : value === 0 ? "±0" : value}
+        </span>
+        <button
+          type="button"
+          tabIndex={-1}
+          onClick={() => set(value + 1)}
+          className="w-6 text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-600/40"
+        >
+          ＋
+        </button>
+      </div>
+    </div>
   );
 }
 

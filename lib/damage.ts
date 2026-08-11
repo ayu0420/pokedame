@@ -164,7 +164,12 @@ export function analyzeHits(
   };
   const nLow = simulate((s) => Math.max(...s));
   const nHigh = simulate((s) => Math.min(...s));
-  if (nLow < 0) return { ...base, verdict: "倒せない (回復量超過)" };
+  if (nLow < 0) {
+    return {
+      ...base,
+      verdict: residual < 0 ? "倒せない (回復量超過)" : "60発以上かかる",
+    };
+  }
   if (nLow > 50) return { ...base, verdict: "50発以上" };
   if (nLow === nHigh) return { ...base, verdict: `確定${nLow}発${suffix}` };
 

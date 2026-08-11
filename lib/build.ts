@@ -16,7 +16,7 @@ import {
 import { getPokemon } from "./pokedex";
 import { calcHP, calcStat } from "./stats";
 import { effectiveness, stabMultiplier } from "./typechart";
-import { dynamaxPower, zMovePower, type Mode } from "./modes";
+import { CONDITIONAL_POWER, dynamaxPower, zMovePower, type Mode } from "./modes";
 
 export type AtkState = {
   pid: number | null;
@@ -149,6 +149,7 @@ export type MoveState = {
   hits: number; // 連続技の回数 (1〜)
   parental: boolean; // おやこあい (2発目×0.25)
   boost: number; // アシストパワー等の能力上昇合計段階
+  boosted: boolean; // はたきおとす等の条件付き威力上昇を発動するか
 };
 
 export type GlobalCond = {
@@ -272,9 +273,17 @@ export function compute(
   const autoEff = defTypes.length > 0 ? effectiveness(move.type, defTypes) : 1;
   const eff = move.effOverride ?? autoEff;
   const adaptability = atk.ability === "てきおうりょく";
-  const stab = atkPoke
+  let stab = atkPoke
     ? stabMultiplier(move.type, atkPoke.t, atkTera, adaptability)
     : move.stabManual;
+  // へんげんじざい/リベロ: 発動トグルONなら技タイプに変化して常に一致
+  if (
+    (atk.ability === "へんげんじざい" || atk.ability === "リベロ") &&
+    atk.manualFx.includes("protean-on") &&
+    stab < 6144
+  ) {
+    stab = 6144;
+  }
 
   const ctx: EffectCtx = {
     moveType: move.type,
@@ -314,6 +323,13 @@ export function compute(
     "状況補正",
     EXTRA_EFFECTS.filter((e) => extraSet.has(e.id))
   );
+
+  // 条件付き威力上昇技 (はたきおとす・たたりめ等、チェックで発動)
+  if (move.boosted && CONDITIONAL_POWER[move.name]) {
+    const cp = CONDITIONAL_POWER[move.name];
+    mods.power.push(cp.mul);
+    applied.push({ name: move.name, label: cp.label });
+  }
 
   // ---- 天候 ----
   let weatherDmg = 4096;
