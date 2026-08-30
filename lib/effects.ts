@@ -148,9 +148,9 @@ export const EXTRA_EFFECTS: Effect[] = [
   fx("helpinghand", "power", 6144, "てだすけ (威×1.5)"),
   fx("battery", "power", 5461, "バッテリー / パワースポット (威×1.3)"),
   fx("steelspirit", "power", 6144, "はがねのせいしん (威×1.5)"),
-  fx("knockoff", "power", 6144, "はたきおとす等の条件威力UP (威×1.5)"),
-  fx("hex", "power", 8192, "たたりめ / じゅうでん等 (威×2)"),
-  fx("gforce", "power", 6144, "Gのちから / ワイドフォース等 (威×1.5)"),
+  // はたきおとす・たたりめ・Gのちから等の技固有の威力上昇は、技を選んだときに出る
+  // チェックボックス (CONDITIONAL_POWER) に移動したのでここには置かない
+  fx("charge", "power", 8192, "じゅうでん後のでんき技 (威×2)"),
   fx("terrain-quake", "power", 2048, "グラス+じしん等 (威×0.5)"),
   fx("friendguard", "damage", 3072, "フレンドガード (ダメ×0.75)"),
   fx("evsuper", "damage", 5461, "アクセルブレイク / イナズマドライブ ※抜群時 (ダメ×1.33)"),

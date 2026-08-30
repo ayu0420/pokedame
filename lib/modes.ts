@@ -3,7 +3,7 @@
 // それ以外: 従来仕様 (努力値0〜252)。習得技の参照世代が変わる
 
 import learnsetsData from "./data/learnsets.json";
-import { MOVES, type Move, type Pokemon } from "./pokedex";
+import { MOVES, normalizeQuery, type Move, type Pokemon } from "./pokedex";
 
 export type LearnKey = "sv" | "swsh" | "usum";
 const LEARNSETS = learnsetsData as Record<LearnKey, Record<string, number[]>>;
@@ -164,6 +164,9 @@ export const CONDITIONAL_POWER: Record<string, { mul: number; label: string }> =
   じだんだ: { mul: 8192, label: "直前に技が失敗 (威力×2)" },
   ウェザーボール: { mul: 8192, label: "天候あり (威力×2)" },
   Gのちから: { mul: 6144, label: "じゅうりょく時 (威力×1.5)" },
+  ワイドフォース: { mul: 6144, label: "サイコフィールド時 (威力×1.5)" },
+  ライジングボルト: { mul: 8192, label: "エレキF+接地相手 (威力×2)" },
+  だいちのはどう: { mul: 6144, label: "グラスフィールド時 (威力×1.5)" },
 };
 
 // 2〜5回のランダム連続技 (選択時はまず2回をセット)
@@ -229,7 +232,7 @@ export function searchMovesFor(
   const learned = learnedMoveSet(poke, mode);
   const toKatakana = (s: string) =>
     s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
-  const q = toKatakana(query.trim());
+  const q = normalizeQuery(query); // ひらがな・ローマ字対応
 
   const matches = (m: Move) => q === "" || toKatakana(m.n).includes(q);
 
